@@ -1,0 +1,2515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c1e36">
+<meta name="description" content="TJ Paeds — Pediatric Drug Reference & ER Dose Calculator">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TJ Paeds">
+<title>TJ Paeds — Pediatric Drug Reference & Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy: #0c1e36;
+  --navy-dark: #071525;
+  --navy-mid: #152d4a;
+  --teal: #0d9488;
+  --teal-light: #2dd4bf;
+  --teal-glow: rgba(45, 212, 191, 0.25);
+  --blue: #3b82f6;
+  --blue-light: #60a5fa;
+  --blue-glow: rgba(59, 130, 246, 0.2);
+  --cream: #f8f6f1;
+  --surface: #ffffff;
+  --muted: #64748b;
+  --text: #0f172a;
+  --text-light: #475569;
+  --border: #e2e8f0;
+  --border-soft: #f1f5f9;
+  --shadow-sm: 0 1px 3px rgba(12, 30, 54, 0.06);
+  --shadow: 0 4px 16px rgba(12, 30, 54, 0.08);
+  --shadow-lg: 0 12px 40px rgba(12, 30, 54, 0.12);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+  --accent: var(--teal);
+  --accent-light: var(--teal-light);
+  --accent-glow: var(--teal-glow);
+  --route-oral: #3b82f6;
+  --route-oral-bg: #eff6ff;
+  --route-iv: #ef4444;
+  --route-iv-bg: #fef2f2;
+  --cat-abx: #d1fae5; --cat-abx-t: #065f46;
+  --cat-gi: #fef3c7; --cat-gi-t: #92400e;
+  --cat-resp: #fce7f3; --cat-resp-t: #9d174d;
+  --cat-analg: #dbeafe; --cat-analg-t: #1e40af;
+  --cat-antifung: #ede9fe; --cat-antifung-t: #5b21b6;
+  --cat-anticonv: #fee2e2; --cat-anticonv-t: #991b1b;
+  --cat-malar: #e0f2fe; --cat-malar-t: #075985;
+  --cat-iv: #f1f5f9; --cat-iv-t: #334155;
+  --cat-vit: #fef9c3; --cat-vit-t: #713f12;
+  --cat-eye: #ffedd5; --cat-eye-t: #9a3412;
+  --cat-default: #f8fafc; --cat-default-t: #475569;
+  --purple: #7c3aed;
+  --purple-light: #a78bfa;
+  --purple-glow: rgba(124, 58, 237, 0.2);
+}
+
+body.mode-er {
+  --accent: var(--blue);
+  --accent-light: var(--blue-light);
+  --accent-glow: var(--blue-glow);
+}
+
+body.mode-opd {
+  --accent: var(--purple);
+  --accent-light: var(--purple-light);
+  --accent-glow: var(--purple-glow);
+}
+
+html, body {
+  width: 100%;
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background:
+    radial-gradient(circle at 12% 0%, var(--accent-glow) 0%, transparent 42%),
+    radial-gradient(circle at 100% 8%, rgba(59, 130, 246, 0.05) 0%, transparent 38%),
+    var(--cream);
+  background-attachment: fixed;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  transition: background 0.5s ease;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+  padding: 14px 16px 0;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: var(--shadow-lg);
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.logo-svg {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 12px var(--accent-glow));
+}
+
+.logo-text {
+  font-family: 'Outfit', sans-serif;
+  color: white;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+}
+
+.logo-sub {
+  color: rgba(255,255,255,0.55);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.topbar-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.count-badge {
+  background: rgba(255,255,255,0.1);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255,255,255,0.12);
+  white-space: nowrap;
+}
+
+.sync-status {
+  font-size: 10px;
+  color: rgba(255,255,255,0.65);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+
+.sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-light);
+  box-shadow: 0 0 8px var(--accent-light);
+}
+
+.sync-status.syncing .sync-dot { animation: pulse-dot 1.5s infinite; }
+.sync-status.error .sync-dot { background: #f87171; box-shadow: 0 0 8px #f87171; }
+.sync-status.cached .sync-dot { background: #fbbf24; box-shadow: none; }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+
+/* ── MODE SWITCHER ── */
+.mode-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  background: rgba(0,0,0,0.25);
+  padding: 5px;
+  border-radius: 14px 14px 0 0;
+  margin: 0 -16px;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.mode-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border: none;
+  border-radius: 10px 10px 0 0;
+  background: transparent;
+  color: rgba(255,255,255,0.55);
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mode-btn svg { width: 16px; height: 16px; opacity: 0.7; }
+
+.mode-btn.active {
+  background: var(--cream);
+  color: var(--navy);
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
+}
+
+.mode-btn.active svg { opacity: 1; }
+.mode-btn[data-mode="reference"].active svg { color: var(--teal); }
+.mode-btn[data-mode="er"].active svg { color: var(--blue); }
+.mode-btn[data-mode="opd"].active svg { color: var(--purple); }
+
+/* ── MODE PANELS ── */
+.mode-panel { display: none; animation: fadeIn 0.3s ease; }
+.mode-panel.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── TOOLBAR ── */
+.toolbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  position: sticky;
+  top: 118px;
+  z-index: 90;
+}
+
+.toolbar-stack { display: flex; flex-direction: column; gap: 10px; }
+
+.search-wrap {
+  position: relative;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  padding: 9px 14px 9px 42px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--border-soft);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.search-input:focus {
+  background: white;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.search-input::placeholder { color: #94a3b8; }
+
+/* ── WEIGHT BAR (ER MODE) ── */
+.weight-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: end;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.weight-field { position: relative; }
+
+.weight-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 6px;
+}
+
+.weight-input {
+  width: 100%;
+  padding: 9px 48px 9px 14px;
+  border: 2px solid var(--blue);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--navy);
+  outline: none;
+  background: white;
+  direction: ltr;
+  text-align: left;
+}
+
+.weight-input:focus { box-shadow: 0 0 0 3px var(--blue-glow); }
+
+.weight-unit {
+  position: absolute;
+  right: 14px;
+  bottom: 13px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.weight-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+  border: 1px solid #a7f3d0;
+  border-radius: var(--radius-sm);
+  color: #065f46;
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* ── FILTER PILLS ── */
+.filters-section {
+  padding: 10px 16px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 186px;
+  z-index: 80;
+}
+
+.filters-section::-webkit-scrollbar { display: none; }
+
+.pill {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  background: white;
+  color: var(--text-light);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pill:hover { border-color: var(--accent); color: var(--accent); }
+
+.pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  box-shadow: 0 3px 12px var(--accent-glow);
+}
+
+/* ── STATS BAR ── */
+.stats-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-light);
+  font-weight: 500;
+}
+
+.results-count { color: var(--text); font-weight: 700; }
+
+/* ── MAIN ── */
+.main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px 16px 100px;
+}
+
+/* ── REFERENCE CARDS ── */
+.drug-card {
+  background: white;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: all 0.25s ease;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.drug-card:hover { box-shadow: var(--shadow); border-color: rgba(13,148,136,0.25); }
+.drug-card.expanded { border-color: var(--accent); box-shadow: var(--shadow-lg); }
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #fafafa 0%, white 100%);
+}
+
+.card-header-left { flex: 1; min-width: 0; }
+
+.drug-name {
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+  letter-spacing: -0.2px;
+}
+
+.brand-name {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.card-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.cat-badge, .route-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+
+.cat-badge { background: var(--cat-default); color: var(--cat-default-t); }
+.cat-abx { background: var(--cat-abx); color: var(--cat-abx-t); }
+.cat-gi { background: var(--cat-gi); color: var(--cat-gi-t); }
+.cat-resp { background: var(--cat-resp); color: var(--cat-resp-t); }
+.cat-analg { background: var(--cat-analg); color: var(--cat-analg-t); }
+.cat-antifung { background: var(--cat-antifung); color: var(--cat-antifung-t); }
+.cat-anticonv { background: var(--cat-anticonv); color: var(--cat-anticonv-t); }
+.cat-malar { background: var(--cat-malar); color: var(--cat-malar-t); }
+.cat-iv { background: var(--cat-iv); color: var(--cat-iv-t); }
+.cat-vit { background: var(--cat-vit); color: var(--cat-vit-t); }
+.cat-eye { background: var(--cat-eye); color: var(--cat-eye-t); }
+
+.route-badge.route-oral { background: var(--route-oral-bg); color: var(--route-oral); }
+.route-badge.route-iv { background: var(--route-iv-bg); color: var(--route-iv); }
+
+.chevron {
+  color: var(--muted);
+  font-size: 11px;
+  transition: transform 0.25s ease;
+  flex-shrink: 0;
+}
+
+.drug-card.expanded .chevron { transform: rotate(180deg); color: var(--accent); }
+
+.dose-strip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  background: linear-gradient(90deg, rgba(13,148,136,0.04), transparent);
+  border-top: 1px solid var(--border-soft);
+}
+
+.dose-item { display: flex; flex-direction: column; gap: 2px; }
+
+.dose-label {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.dose-value {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.card-body {
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--border-soft);
+  animation: slideDown 0.25s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.detail-grid { display: grid; gap: 12px; }
+
+.detail-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-bottom: 5px;
+}
+
+.detail-value {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 500;
+  line-height: 1.55;
+  padding: 8px 12px;
+  background: var(--border-soft);
+  border-radius: 8px;
+  border-left: 3px solid rgba(13,148,136,0.2);
+}
+
+.detail-value.highlight {
+  background: rgba(13,148,136,0.06);
+  border-left-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.detail-value.warn {
+  background: #fef2f2;
+  border-left-color: #ef4444;
+  color: #991b1b;
+}
+
+/* ── COMPACT CARDS (ER + OPD) ── */
+.compact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.compact-card {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.compact-card:hover { box-shadow: var(--shadow); }
+.compact-card.expanded { border-color: var(--accent); box-shadow: var(--shadow); }
+
+.compact-row1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px 1px;
+}
+
+.compact-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.compact-name {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--navy);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compact-badge {
+  flex-shrink: 0;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.compact-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.compact-dose {
+  font-family: 'Outfit', sans-serif;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.compact-hint {
+  font-size: 9.5px;
+  color: var(--muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.compact-chevron {
+  font-size: 9px;
+  color: var(--muted);
+  transition: transform 0.25s ease;
+  flex-shrink: 0;
+}
+
+.compact-card.expanded .compact-chevron { transform: rotate(180deg); color: var(--accent); }
+
+.compact-row2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 12px 8px;
+}
+
+.compact-sub {
+  font-size: 11px;
+  color: var(--text-light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.compact-summary {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+  flex-shrink: 2;
+  min-width: 0;
+}
+
+.compact-details {
+  display: none;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 12px 12px;
+  border-top: 1px dashed var(--border);
+  margin-top: 2px;
+  animation: slideDown 0.2s ease;
+}
+
+.compact-card.expanded .compact-details { display: flex; }
+
+.compact-detail-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-bottom: 3px;
+}
+
+.compact-detail-value {
+  font-size: 12.5px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.compact-detail-value.warn { color: #991b1b; }
+
+.compact-calc-hint {
+  font-size: 10.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* ── VISUAL POLISH: accent border, tap feedback, pulse, chips ── */
+.compact-card {
+  border-left: 3px solid var(--card-accent, transparent);
+}
+
+.compact-card:active { transform: scale(0.985); }
+
+.compact-dose.pulse { animation: dosePulse 0.5s ease; }
+
+@keyframes dosePulse {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+.conc-chip {
+  background: var(--accent-glow);
+  color: var(--accent);
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-family: 'Outfit', sans-serif;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+}
+
+.card-share-btn {
+  flex-shrink: 0;
+  width: 25px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card-share-btn:hover { background: var(--border-soft); color: var(--accent); }
+.card-share-btn:active { transform: scale(0.9); }
+.card-share-btn svg { width: 14px; height: 14px; }
+.card-share-btn.copied { color: #059669; }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--navy-dark);
+  color: white;
+  padding: 10px 20px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  z-index: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast svg { width: 14px; height: 14px; color: var(--teal-light); flex-shrink: 0; }
+
+.panel-toolbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+}
+
+.panel-toolbar .toolbar-stack { display: flex; flex-direction: column; gap: 10px; }
+
+
+.desktop-only { display: block; }
+
+.mobile-trigger-cats { display: none; }
+
+.mode-label-full { display: inline; }
+.mode-label-short { display: none; }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  padding: 60px 24px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.empty-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  background: var(--border-soft);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+}
+
+.empty-state h3 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.empty-state p { font-size: 13px; max-width: 320px; margin: 0 auto; }
+
+/* ── FAB & CALCULATOR ── */
+#fabBtn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-light));
+  color: white;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px var(--accent-glow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  transition: all 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#fabBtn:hover { transform: scale(1.05); }
+#fabBtn.hidden { opacity: 0; pointer-events: none; transform: scale(0.8); }
+
+#calcBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 21, 37, 0);
+  z-index: 300;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s ease;
+}
+
+#calcBackdrop.visible {
+  background: rgba(7, 21, 37, 0.45);
+  opacity: 1;
+  pointer-events: all;
+  backdrop-filter: blur(4px);
+}
+
+#calcPanel {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  border-radius: 20px 20px 0 0;
+  padding: 20px 18px 28px;
+  z-index: 310;
+  max-height: 88vh;
+  overflow-y: auto;
+  transform: translateY(100%);
+  transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+  box-shadow: 0 -8px 40px rgba(0,0,0,0.12);
+}
+
+#calcPanel.visible { transform: translateY(0); }
+
+.calc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.calc-header h2 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.calc-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: var(--border-soft);
+  color: var(--text-light);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.calc-group { margin-bottom: 14px; }
+
+.calc-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.calc-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  font-family: inherit;
+  font-weight: 500;
+  outline: none;
+}
+
+.calc-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+.calc-input.error { border-color: #ef4444; }
+
+.calc-conc-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.calc-conc-btn {
+  padding: 9px;
+  border: 1.5px solid var(--border);
+  background: white;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.calc-conc-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+#calcErrMsg {
+  padding: 10px 12px;
+  background: #fef2f2;
+  border-left: 3px solid #ef4444;
+  border-radius: 8px;
+  color: #991b1b;
+  font-size: 12px;
+  margin-bottom: 12px;
+  display: none;
+}
+
+#calcResult {
+  background: linear-gradient(135deg, rgba(13,148,136,0.05), rgba(6,182,212,0.05));
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(13,148,136,0.15);
+  display: none;
+  margin-bottom: 14px;
+}
+
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(13,148,136,0.08);
+}
+
+.result-row:last-child { border-bottom: none; }
+
+.result-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.result-value {
+  font-family: 'Outfit', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.calc-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.btn {
+  padding: 13px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-light));
+  color: white;
+}
+
+.btn-secondary { background: var(--border-soft); color: var(--text); }
+
+body.offline { opacity: 0.9; }
+
+/* ── MOBILE CHROME ── */
+.mobile-trigger-cats {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 12px;
+  margin: 0;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: var(--border-soft);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-trigger-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.mobile-trigger-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.mobile-trigger-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobile-trigger-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+.mobile-trigger-chevron {
+  font-size: 10px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.mobile-sheet-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 21, 37, 0.4);
+  z-index: 150;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  backdrop-filter: blur(2px);
+}
+
+.mobile-sheet-backdrop.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.mobile-sheet {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 160;
+  background: white;
+  border-radius: 16px 16px 0 0;
+  max-height: 75vh;
+  overflow-y: auto;
+  transform: translateY(100%);
+  transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+  box-shadow: 0 -8px 32px rgba(0,0,0,0.12);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.mobile-sheet.open { transform: translateY(0); }
+
+.mobile-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 1;
+}
+
+.mobile-sheet-header h3 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.mobile-sheet-done {
+  padding: 6px 14px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.mobile-sheet-body { padding: 12px 16px 16px; }
+
+.mobile-sheet-body .toolbar,
+.mobile-sheet-body .filters-section,
+.mobile-sheet-body .stats-bar {
+  position: static;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.mobile-sheet-body .filters-section {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  padding-top: 0;
+  border-bottom: none;
+}
+
+/* ── ER card CSS now handled by unified .compact-card system above ── */
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 6px 10px 0;
+  }
+
+  .topbar-inner {
+    margin-bottom: 6px;
+    gap: 6px;
+  }
+
+  .logo-svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .logo-text {
+    font-size: 15px;
+  }
+
+  .logo-sub { display: none; }
+
+  .topbar-meta { display: none; }
+
+  .mode-switcher {
+    gap: 4px;
+    padding: 4px 10px;
+    margin: 0 -10px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .mode-btn {
+    padding: 7px 8px;
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .mode-btn svg { width: 14px; height: 14px; }
+
+  .mode-label-full { display: none; }
+  .mode-label-short { display: inline; }
+
+  .desktop-only { display: none; }
+
+  .mobile-trigger-cats { display: flex; }
+
+  .mobile-sheet-backdrop,
+  .mobile-sheet { display: block; }
+
+  .panel-toolbar {
+    padding: 8px 10px;
+    position: sticky;
+    top: 72px;
+    z-index: 90;
+  }
+
+  .panel-toolbar .search-input {
+    padding: 8px 12px 8px 38px;
+    font-size: 16px;
+  }
+
+  .panel-toolbar .weight-input {
+    font-size: 16px;
+    padding: 8px 44px 8px 12px;
+  }
+
+  .panel-toolbar .weight-bar {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .panel-toolbar .weight-label {
+    margin-bottom: 4px;
+    font-size: 10px;
+  }
+
+  .panel-toolbar .weight-chip {
+    justify-content: center;
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+
+  .main {
+    padding: 8px 10px 88px;
+  }
+
+  .card-header { padding: 10px 12px; }
+
+  .dose-strip { padding: 8px 12px; gap: 12px; }
+
+  .drug-name { font-size: 14px; }
+
+  .compact-row1 { padding: 8px 10px 1px; }
+
+  .compact-row2 { padding: 0 10px 7px; }
+
+  #fabBtn {
+    bottom: 14px;
+    right: 14px;
+    width: 48px;
+    height: 48px;
+    font-size: 20px;
+  }
+}
+</style>
+</head>
+<body class="mode-opd">
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="logo">
+      <svg class="logo-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="48" height="48" rx="14" fill="url(#logoGrad)"/>
+        <circle cx="24" cy="20" r="9" fill="white" fill-opacity="0.95"/>
+        <circle cx="24" cy="20" r="5.5" fill="url(#logoGrad)"/>
+        <path d="M16 34c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="30" y="8" width="10" height="5" rx="2.5" fill="white" fill-opacity="0.9" transform="rotate(35 35 10.5)"/>
+        <circle cx="36" cy="14" r="2" fill="#2dd4bf"/>
+        <defs>
+          <linearGradient id="logoGrad" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#14b8a6"/>
+            <stop offset="1" stop-color="#3b82f6"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div>
+        <div class="logo-text">TJ Paeds</div>
+        <div class="logo-sub">Dr Talha · Dr Rahil · Dr Nabeel</div>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <div class="count-badge" id="countBadge">Loading…</div>
+      <div class="sync-status syncing" id="syncStatus">
+        <span class="sync-dot"></span>
+        <span id="syncText">Syncing</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="mode-switcher" role="tablist">
+    <button class="mode-btn active" data-mode="opd" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0016.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 002 8.5c0 2.29 1.51 4.04 3 5.5l7 7z"/><path d="M12 8v6M9 11h6"/></svg>
+      <span class="mode-label-full">OPD Calculator</span><span class="mode-label-short">OPD</span>
+    </button>
+    <button class="mode-btn" data-mode="reference" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      <span class="mode-label-full">Drug Reference</span><span class="mode-label-short">Reference</span>
+    </button>
+    <button class="mode-btn" data-mode="er" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/><path d="M16 18l2 2 4-4"/></svg>
+      <span class="mode-label-full">ER Calculator</span><span class="mode-label-short">ER Calc</span>
+    </button>
+  </nav>
+</header>
+
+<!-- OPD CALCULATOR MODE (landing page) -->
+<section id="panelOpd" class="mode-panel active" role="tabpanel">
+  <div class="panel-toolbar">
+    <div class="toolbar-stack">
+      <div class="search-wrap">
+        <svg class="search-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="search" id="opdSearch" class="search-input" placeholder="Search OPD drugs…" spellcheck="false" autocomplete="off">
+      </div>
+      <div class="weight-bar">
+        <div class="weight-field">
+          <label class="weight-label" for="opdWeight">Patient Weight</label>
+          <input type="text" id="opdWeight" class="weight-input" placeholder="0.0" inputmode="decimal" autocomplete="off" dir="ltr">
+          <span class="weight-unit">kg</span>
+        </div>
+        <div id="opdWeightChip" class="weight-chip" style="display:none">
+          <span>✓</span><span id="opdWeightChipText"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="desktop-only">
+    <div class="stats-bar">
+      <span class="results-count" id="opdResultsCount">Loading…</span>
+      <span style="font-size:11px;color:var(--muted)">Weight-based syrup/drops dosing · Live sync</span>
+    </div>
+  </div>
+  <main class="main"><div id="opdDrugList"></div></main>
+</section>
+
+<!-- REFERENCE MODE -->
+<section id="panelReference" class="mode-panel" role="tabpanel">
+  <div class="panel-toolbar">
+    <div class="toolbar-stack">
+      <div class="search-wrap">
+        <svg class="search-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="search" id="refSearch" class="search-input" placeholder="Search drugs, brands, indications…" spellcheck="false" autocomplete="off">
+      </div>
+    </div>
+  </div>
+  <button type="button" class="mobile-trigger-cats" id="refCatTrigger" aria-expanded="false" aria-controls="refCatSheet">
+    <span class="mobile-trigger-icon" aria-hidden="true">✦</span>
+    <span class="mobile-trigger-text">
+      <div class="mobile-trigger-title" id="refCatTriggerTitle">All categories</div>
+      <div class="mobile-trigger-sub" id="refCatTriggerSub">Tap to filter by category</div>
+    </span>
+    <span class="mobile-trigger-chevron" aria-hidden="true">▼</span>
+  </button>
+  <div class="desktop-only">
+    <div class="filters-section" id="filterPills"></div>
+    <div class="stats-bar">
+      <span class="results-count" id="refResultsCount">Loading…</span>
+      <span id="refSheetLabel" style="font-size:11px;color:var(--muted)">Live from Google Sheet</span>
+    </div>
+  </div>
+  <div class="mobile-sheet-backdrop" id="refSheetBackdrop"></div>
+  <div class="mobile-sheet" id="refCatSheet" role="dialog" aria-label="Category filter">
+    <div class="mobile-sheet-header">
+      <h3>Category Filter</h3>
+      <button type="button" class="mobile-sheet-done" id="refSheetDone">Done</button>
+    </div>
+    <div class="mobile-sheet-body">
+      <div class="filters-section" id="filterPillsMobile"></div>
+      <div class="stats-bar">
+        <span class="results-count" id="refResultsCountMobile">Loading…</span>
+      </div>
+    </div>
+  </div>
+  <main class="main"><div id="refDrugList"></div></main>
+</section>
+
+<!-- ER CALCULATOR MODE -->
+<section id="panelEr" class="mode-panel" role="tabpanel">
+  <div class="panel-toolbar">
+    <div class="toolbar-stack">
+      <div class="search-wrap">
+        <svg class="search-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="search" id="erSearch" class="search-input" placeholder="Search ER drugs…" spellcheck="false" autocomplete="off">
+      </div>
+      <div class="weight-bar">
+        <div class="weight-field">
+          <label class="weight-label" for="erWeight">Patient Weight</label>
+          <input type="text" id="erWeight" class="weight-input" placeholder="0.0" inputmode="decimal" autocomplete="off" dir="ltr">
+          <span class="weight-unit">kg</span>
+        </div>
+        <div id="weightChip" class="weight-chip" style="display:none">
+          <span>✓</span><span id="weightChipText"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="desktop-only">
+    <div class="stats-bar">
+      <span class="results-count" id="erResultsCount">Loading…</span>
+      <span style="font-size:11px;color:var(--muted)">Weight-based dosing · Live sync</span>
+    </div>
+  </div>
+  <main class="main"><div id="erDrugList"></div></main>
+</section>
+
+<button id="fabBtn" title="Dose Calculator" aria-label="Open dose calculator">∑</button>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="calcBackdrop"></div>
+<div id="calcPanel">
+  <div class="calc-header">
+    <h2>Quick Dose Calculator</h2>
+    <button class="calc-close" id="calcCloseBtn" aria-label="Close">✕</button>
+  </div>
+  <div class="calc-group">
+    <label class="calc-label" for="calcConc">Concentration</label>
+    <input type="text" id="calcConc" class="calc-input" placeholder="e.g. 500/5">
+    <div class="calc-conc-buttons">
+      <button type="button" class="calc-conc-btn" data-conc="500/5">500/5</button>
+      <button type="button" class="calc-conc-btn" data-conc="500/10">500/10</button>
+    </div>
+  </div>
+  <div class="calc-group">
+    <label class="calc-label" for="calcDose">Dose (mg/kg)</label>
+    <input type="number" id="calcDose" class="calc-input" placeholder="e.g. 15" step="0.1" inputmode="decimal">
+  </div>
+  <div class="calc-group">
+    <label class="calc-label" for="calcWeight">Weight (kg)</label>
+    <input type="number" id="calcWeight" class="calc-input" placeholder="e.g. 20" step="0.1" inputmode="decimal">
+  </div>
+  <div id="calcErrMsg"></div>
+  <div id="calcResult">
+    <div class="result-row">
+      <span class="result-label">Required Dose</span>
+      <span class="result-value" id="calcOutDose">—</span>
+    </div>
+    <div class="result-row">
+      <span class="result-label">Volume to Give</span>
+      <span class="result-value" id="calcOutVol">—</span>
+    </div>
+  </div>
+  <div class="calc-buttons">
+    <button type="button" class="btn btn-primary" id="calcRunBtn">Calculate</button>
+    <button type="button" class="btn btn-secondary" id="calcResetBtn" style="display:none">Reset</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   CONFIG — Google Sheet IDs via OpenSheet
+   ═══════════════════════════════════════════ */
+const SHEETS = {
+  reference: {
+    id: '1vMvDGs8Uju_G9pfagqXVVzItEH5osZ4VUEpFgYU9fpU',
+    tab: 'All Drugs',
+    cacheKey: 'paedsrx_ref_cache',
+    cacheTimeKey: 'paedsrx_ref_time'
+  },
+  er: {
+    id: '1amm4lxERtXzNCku7bAbe328Q4OD077nSdFZ3pJW_Cvs',
+    tab: 'Sheet1',
+    cacheKey: 'paedsrx_er_cache',
+    cacheTimeKey: 'paedsrx_er_time'
+  },
+  opd: {
+    id: '1ohOME40qOp-uBVACoVIpdF5ETY9pwWTMabvjXDfDkdM',
+    tab: 'PaedsOPD',
+    cacheKey: 'paedsrx_opd_cache',
+    cacheTimeKey: 'paedsrx_opd_time'
+  }
+};
+
+const REFRESH_MS = 30000; // 30s live sync
+
+/* ═══════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════ */
+let currentMode = 'opd';
+let refDrugs = [];
+let erDrugs = [];
+let opdDrugs = [];
+let refSearch = '';
+let erSearch = '';
+let erWeight = '';
+let opdSearch = '';
+let opdWeight = '';
+let refCat = 'All';
+let refExpandedIdx = null;
+let erExpandedKey = null;
+let opdExpandedKey = null;
+
+const refSync = { status: 'syncing', time: null };
+const erSync = { status: 'syncing', time: null };
+const opdSync = { status: 'syncing', time: null };
+
+let refCategories = ['All'];
+const MIN_CAT_DRUGS = 5;
+
+const ER_COLLAPSE_KEYS = /^(formulation|form|indication|indications|category|cat|notes?)$/i;
+const ER_ROW_KEYS = /^(route|dose|frequency|freq)$/i;
+const ER_CAT_KEYS = /^(category|cat)$/i;
+
+function normFieldKey(key) {
+  return key.replace(/\n/g, '').trim().toLowerCase();
+}
+
+function formatErCardTitle(brand, name) {
+  if (brand && name && brand.toLowerCase() !== name.toLowerCase()) {
+    return `(${name}) ${brand}`;
+  }
+  return brand || name || '—';
+}
+
+const CAT_PALETTE = [
+  { cls: 'cat-abx', match: /antibiotic|antiviral|anthelmintic/i },
+  { cls: 'cat-gi', match: /gi|laxative|prokinetic|ppi|h2|adsorbent|probiotic|antiemetic|antispasmodic|antacid|antiflatulent/i },
+  { cls: 'cat-resp', match: /bronch|mucolytic|decongestant|leukotriene|cough|cold/i },
+  { cls: 'cat-analg', match: /analgesic|nsaid|antipyretic/i },
+  { cls: 'cat-antifung', match: /antifungal|antihistamine/i },
+  { cls: 'cat-anticonv', match: /anticonvulsant|steroid/i },
+  { cls: 'cat-malar', match: /antimalarial|malaria|appetite/i },
+  { cls: 'cat-iv', match: /iv fluid|electrolyte|plasma|inotrope|vasopressor|coagulation/i },
+  { cls: 'cat-vit', match: /vitamin|mineral|micronutrient|iron|zinc|calcium/i },
+  { cls: 'cat-eye', match: /ophthalmic|eye|ear/i }
+];
+
+function getCategoryCounts() {
+  const counts = {};
+  refDrugs.forEach(d => { counts[d[3]] = (counts[d[3]] || 0) + 1; });
+  return counts;
+}
+
+function buildRefCategories() {
+  const allCats = [...new Set(refDrugs.map(d => d[3]))].sort((a, b) => a.localeCompare(b));
+  const counts = getCategoryCounts();
+  return ['All', ...allCats.filter(c => counts[c] > MIN_CAT_DRUGS)];
+}
+
+function updateRefCategoryList() {
+  refCategories = buildRefCategories();
+  if (!refCategories.includes(refCat)) refCat = 'All';
+}
+
+function getCatStyle(cat) {
+  const hit = CAT_PALETTE.find(p => p.match.test(cat));
+  return { label: cat, cls: hit ? hit.cls : 'cat-iv' };
+}
+
+const CAT_ACCENT_HEX = {
+  'cat-abx': '#059669',
+  'cat-gi': '#d97706',
+  'cat-resp': '#db2777',
+  'cat-analg': '#2563eb',
+  'cat-antifung': '#7c3aed',
+  'cat-anticonv': '#dc2626',
+  'cat-malar': '#0284c7',
+  'cat-iv': '#94a3b8',
+  'cat-vit': '#a16207',
+  'cat-eye': '#c2410c'
+};
+
+function getCatAccentHex(cls) {
+  return CAT_ACCENT_HEX[cls] || 'transparent';
+}
+
+/* ═══════════════════════════════════════════
+   HELPERS
+   ═══════════════════════════════════════════ */
+function sheetUrl(sheet) {
+  return `https://opensheet.elk.sh/${sheet.id}/${encodeURIComponent(sheet.tab)}`;
+}
+
+function normalizeCat(raw) {
+  return raw ? String(raw).trim() : 'Uncategorized';
+}
+
+function getField(row, ...names) {
+  for (const n of names) {
+    if (row[n] !== undefined && row[n] !== null && String(row[n]).trim()) return String(row[n]).trim();
+  }
+  const lower = names.map(n => n.toLowerCase());
+  for (const key of Object.keys(row)) {
+    const k = key.replace(/\n/g, '').trim().toLowerCase();
+    if (lower.includes(k) && String(row[key]).trim()) return String(row[key]).trim();
+  }
+  return '';
+}
+
+function getRouteClass(route) {
+  const r = String(route).toUpperCase();
+  return (r.includes('IV') || r.includes('IM')) ? 'route-iv' : 'route-oral';
+}
+
+function formatTime(d = new Date()) {
+  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+}
+
+function timeAgo(iso) {
+  const diff = Date.now() - new Date(iso).getTime();
+  const mins = Math.floor(diff / 60000);
+  const hrs = Math.floor(mins / 60);
+  if (hrs > 0) return `${hrs}h ${mins % 60}m ago`;
+  return `${mins}m ago`;
+}
+
+function parseFactorFromNotes(notes) {
+  if (!notes) return null;
+  const m = String(notes).match(/\(([0-9.]+)\s*[x×]\s*wt\)/i);
+  return m ? parseFloat(m[1]) : null;
+}
+
+function extractOpdFactor(doseText) {
+  if (!doseText) return null;
+  const m = String(doseText).match(/([\d.]+)\s*[x×*]\s*wt/i);
+  return m ? parseFloat(m[1]) : null;
+}
+
+function updateTopbarMeta() {
+  const syncMap = { reference: refSync, er: erSync, opd: opdSync };
+  const countMap = { reference: refDrugs.length, er: erDrugs.length, opd: opdDrugs.length };
+  const labelMap = { reference: 'drugs', er: 'ER drugs', opd: 'OPD drugs' };
+  const sync = syncMap[currentMode];
+  const count = countMap[currentMode];
+  const label = labelMap[currentMode];
+
+  document.getElementById('countBadge').textContent = count ? `${count} ${label}` : 'Loading…';
+
+  const statusEl = document.getElementById('syncStatus');
+  const textEl = document.getElementById('syncText');
+  statusEl.className = 'sync-status ' + (sync.status || '');
+
+  if (sync.status === 'live') textEl.textContent = `Live · ${formatTime(sync.time)}`;
+  else if (sync.status === 'cached') textEl.textContent = `Cached · ${timeAgo(sync.cacheIso)}`;
+  else if (sync.status === 'error') textEl.textContent = 'Sync failed';
+  else textEl.textContent = 'Syncing…';
+}
+
+/* ═══════════════════════════════════════════
+   DATA LOADING
+   ═══════════════════════════════════════════ */
+async function loadReferenceDrugs(silent = false) {
+  if (!silent) { refSync.status = 'syncing'; updateTopbarMeta(); }
+
+  try {
+    const res = await fetch(sheetUrl(SHEETS.reference), { headers: { Accept: 'application/json' } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const data = await res.json();
+    const mapped = data.map(row => [
+      getField(row, 'Drug Name', 'Generic Name'),
+      getField(row, 'Brand Name'),
+      getField(row, 'Route'),
+      normalizeCat(getField(row, 'Category', 'Cat')),
+      getField(row, 'Dose'),
+      getField(row, 'Frequency', 'Freq', 'frequency'),
+      getField(row, 'Notes', 'Notes / Restrictions'),
+      getField(row, 'Formulation', 'Form'),
+      getField(row, 'Indications')
+    ]).filter(d => d[0]);
+
+    if (!mapped.length) throw new Error('No drugs found');
+
+    refDrugs = mapped;
+    updateRefCategoryList();
+
+    refSync.status = 'live';
+    refSync.time = new Date();
+    localStorage.setItem(SHEETS.reference.cacheKey, JSON.stringify(refDrugs));
+    localStorage.setItem(SHEETS.reference.cacheTimeKey, refSync.time.toISOString());
+
+    if (currentMode === 'reference') updateTopbarMeta();
+    initReferenceFilters();
+    renderReference();
+  } catch (err) {
+    console.error('Reference load error:', err);
+    refSync.status = 'error';
+    const cached = localStorage.getItem(SHEETS.reference.cacheKey);
+    const cacheTime = localStorage.getItem(SHEETS.reference.cacheTimeKey);
+    if (cached) {
+      try {
+        refDrugs = JSON.parse(cached);
+        updateRefCategoryList();
+        refSync.status = 'cached';
+        refSync.cacheIso = cacheTime;
+        if (currentMode === 'reference') updateTopbarMeta();
+        initReferenceFilters();
+        renderReference();
+        return;
+      } catch (_) {}
+    }
+    if (currentMode === 'reference') {
+      updateTopbarMeta();
+      document.getElementById('refDrugList').innerHTML = emptyState('❌', 'Failed to load reference data', 'Check your connection or Google Sheet sharing settings.');
+    }
+  }
+}
+
+async function loadErDrugs(silent = false) {
+  if (!silent) { erSync.status = 'syncing'; updateTopbarMeta(); }
+
+  try {
+    const res = await fetch(sheetUrl(SHEETS.er), { headers: { Accept: 'application/json' } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const data = await res.json();
+    const mapped = data.map(row => {
+      const drug = {};
+      for (const key of Object.keys(row)) {
+        drug[key.replace(/\n/g, '').trim()] = String(row[key] || '').trim();
+      }
+      return drug;
+    }).filter(d => getField(d, 'Drug Name', 'Brand Name'));
+
+    if (!mapped.length) throw new Error('No ER drugs found');
+
+    erDrugs = mapped;
+    erSync.status = 'live';
+    erSync.time = new Date();
+    localStorage.setItem(SHEETS.er.cacheKey, JSON.stringify(erDrugs));
+    localStorage.setItem(SHEETS.er.cacheTimeKey, erSync.time.toISOString());
+
+    if (currentMode === 'er') updateTopbarMeta();
+    renderEr();
+  } catch (err) {
+    console.error('ER load error:', err);
+    erSync.status = 'error';
+    const cached = localStorage.getItem(SHEETS.er.cacheKey);
+    const cacheTime = localStorage.getItem(SHEETS.er.cacheTimeKey);
+    if (cached) {
+      try {
+        erDrugs = JSON.parse(cached);
+        erSync.status = 'cached';
+        erSync.cacheIso = cacheTime;
+        if (currentMode === 'er') updateTopbarMeta();
+        renderEr();
+        return;
+      } catch (_) {}
+    }
+    if (currentMode === 'er') {
+      updateTopbarMeta();
+      document.getElementById('erDrugList').innerHTML = emptyState('❌', 'Failed to load ER data', 'Verify the ER Google Sheet is shared publicly.');
+    }
+  }
+}
+
+async function loadOpdDrugs(silent = false) {
+  if (!silent) { opdSync.status = 'syncing'; updateTopbarMeta(); }
+
+  try {
+    const res = await fetch(sheetUrl(SHEETS.opd), { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const data = await res.json();
+    const mapped = data
+      .filter(row => getField(row, 'Drug / Brand Name(s)', 'Drug Name', 'Brand Name'))
+      .map(row => {
+        const doseText = getField(row, 'Dose');
+        return {
+          name: getField(row, 'Drug / Brand Name(s)', 'Drug Name', 'Brand Name'),
+          category: normalizeCat(getField(row, 'Category', 'Cat')),
+          dose: doseText,
+          factor: extractOpdFactor(doseText),
+          form: getField(row, 'Form'),
+          strength: getField(row, 'Strength / Concentration', 'Strength'),
+          frequency: getField(row, 'Frequency / Duration', 'Frequency', 'Freq'),
+          ageWeight: getField(row, 'Age / Weight'),
+          indication: getField(row, 'Indication / Notes', 'Indication', 'Indications'),
+          notes: getField(row, 'Additional Notes', 'Notes')
+        };
+      });
+
+    if (!mapped.length) throw new Error('No OPD drugs found');
+
+    opdDrugs = mapped;
+    opdSync.status = 'live';
+    opdSync.time = new Date();
+    localStorage.setItem(SHEETS.opd.cacheKey, JSON.stringify(opdDrugs));
+    localStorage.setItem(SHEETS.opd.cacheTimeKey, opdSync.time.toISOString());
+
+    if (currentMode === 'opd') updateTopbarMeta();
+    renderOpd();
+  } catch (err) {
+    console.error('OPD load error:', err);
+    opdSync.status = 'error';
+    const cached = localStorage.getItem(SHEETS.opd.cacheKey);
+    const cacheTime = localStorage.getItem(SHEETS.opd.cacheTimeKey);
+    if (cached) {
+      try {
+        opdDrugs = JSON.parse(cached);
+        opdSync.status = 'cached';
+        opdSync.cacheIso = cacheTime;
+        if (currentMode === 'opd') updateTopbarMeta();
+        renderOpd();
+        return;
+      } catch (_) {}
+    }
+    if (currentMode === 'opd') {
+      updateTopbarMeta();
+      document.getElementById('opdDrugList').innerHTML = emptyState('❌', 'Failed to load OPD data', 'Verify the OPD Google Sheet is shared publicly.');
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════
+   MODE SWITCHING
+   ═══════════════════════════════════════════ */
+function setMode(mode) {
+  currentMode = mode;
+  document.body.className = mode === 'er' ? 'mode-er' : mode === 'opd' ? 'mode-opd' : 'mode-reference';
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    const active = btn.dataset.mode === mode;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', active);
+  });
+
+  document.getElementById('panelReference').classList.toggle('active', mode === 'reference');
+  document.getElementById('panelEr').classList.toggle('active', mode === 'er');
+  document.getElementById('panelOpd').classList.toggle('active', mode === 'opd');
+
+  document.getElementById('fabBtn').classList.toggle('hidden', mode !== 'reference');
+
+  closeAllMobileSheets();
+  erExpandedKey = null;
+  opdExpandedKey = null;
+  updateTopbarMeta();
+  if (mode === 'reference') renderReference();
+  else if (mode === 'er') renderEr();
+  else renderOpd();
+}
+
+/* ═══════════════════════════════════════════
+   REFERENCE RENDERING
+   ═══════════════════════════════════════════ */
+function renderFilterPills(container) {
+  if (!container) return;
+  container.innerHTML = refCategories.map(cat => {
+    const label = cat === 'All' ? '✦ All' : cat;
+    const count = cat === 'All' ? refDrugs.length : refDrugs.filter(d => d[3] === cat).length;
+    return `<button type="button" class="pill${cat === refCat ? ' active' : ''}" data-cat="${esc(cat)}">${esc(label)} <span style="opacity:0.65;font-size:10px">${count}</span></button>`;
+  }).join('');
+
+  container.querySelectorAll('.pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      refCat = btn.dataset.cat;
+      refExpandedIdx = null;
+      document.querySelectorAll('#filterPills .pill, #filterPillsMobile .pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.cat === refCat);
+      });
+      renderReference();
+    });
+  });
+}
+
+function initReferenceFilters() {
+  renderFilterPills(document.getElementById('filterPills'));
+  renderFilterPills(document.getElementById('filterPillsMobile'));
+}
+
+function getFilteredRef() {
+  let list = refDrugs;
+  if (refCat !== 'All') list = list.filter(d => d[3] === refCat);
+  if (refSearch) {
+    const q = refSearch.toLowerCase();
+    list = list.filter(d => (d[0] + ' ' + d[1] + ' ' + d[4] + ' ' + d[8]).toLowerCase().includes(q));
+  }
+  return list.map(d => ({ d, i: refDrugs.indexOf(d) }));
+}
+
+function renderReference() {
+  const list = getFilteredRef();
+  const countText = list.length === refDrugs.length
+    ? `Showing all ${refDrugs.length} drugs`
+    : `${list.length} of ${refDrugs.length} drugs`;
+
+  document.getElementById('refResultsCount').textContent = countText;
+  const mobileCount = document.getElementById('refResultsCountMobile');
+  if (mobileCount) mobileCount.textContent = countText;
+  updateRefCatTrigger();
+
+  const el = document.getElementById('refDrugList');
+  if (!refDrugs.length) {
+    el.innerHTML = emptyState('⏳', 'Loading drug reference…', 'Fetching live data from Google Sheets.');
+    return;
+  }
+  if (!list.length) {
+    el.innerHTML = emptyState('🔍', 'No drugs found', 'Try a different search or category filter.');
+    return;
+  }
+
+  el.innerHTML = list.map(({ d, i }) => {
+    const [generic, brand, route, cat, dose, freq, notes, form, indic] = d;
+    const catInfo = getCatStyle(cat);
+    const expanded = refExpandedIdx === i;
+    return `
+      <article class="drug-card${expanded ? ' expanded' : ''}" data-idx="${i}">
+        <div class="card-header">
+          <div class="card-header-left">
+            <div class="drug-name">${esc(generic)}</div>
+            ${brand ? `<div class="brand-name">${esc(brand)}</div>` : ''}
+          </div>
+          <div class="card-badges">
+            <span class="cat-badge ${catInfo.cls}">${esc(catInfo.label)}</span>
+            ${route ? `<span class="route-badge ${getRouteClass(route)}">${esc(route)}</span>` : ''}
+            <span class="chevron">▼</span>
+          </div>
+        </div>
+        <div class="dose-strip">
+          <div class="dose-item"><span class="dose-label">Dose</span><span class="dose-value">${esc(dose || '—')}</span></div>
+          <div class="dose-item"><span class="dose-label">Frequency</span><span class="dose-value">${esc(freq || '—')}</span></div>
+        </div>
+        ${expanded ? `
+        <div class="card-body">
+          <div class="detail-grid">
+            <div><div class="detail-label">Indications</div><div class="detail-value">${esc(indic || '—')}</div></div>
+            <div><div class="detail-label">Formulation</div><div class="detail-value highlight">${esc(form || '—')}</div></div>
+            ${notes ? `<div><div class="detail-label">⚠ Notes</div><div class="detail-value warn">${esc(notes)}</div></div>` : ''}
+          </div>
+        </div>` : ''}
+      </article>`;
+  }).join('');
+
+  el.querySelectorAll('.drug-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const idx = parseInt(card.dataset.idx, 10);
+      refExpandedIdx = refExpandedIdx === idx ? null : idx;
+      renderReference();
+      if (refExpandedIdx !== null) {
+        setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+      }
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════
+   ER RENDERING
+   ═══════════════════════════════════════════ */
+function getFilteredEr() {
+  if (!erSearch) return erDrugs;
+  const q = erSearch.toLowerCase();
+  return erDrugs.filter(drug => Object.values(drug).some(v => String(v).toLowerCase().includes(q)));
+}
+
+function renderEr() {
+  const list = getFilteredEr();
+  const countText = list.length === erDrugs.length
+    ? `${erDrugs.length} ER drugs ready`
+    : `${list.length} of ${erDrugs.length} drugs`;
+
+  document.getElementById('erResultsCount').textContent = countText;
+
+  const chip = document.getElementById('weightChip');
+  const chipText = document.getElementById('weightChipText');
+  if (erWeight && !isNaN(erWeight)) {
+    if (chip) chip.style.display = 'flex';
+    if (chipText) chipText.textContent = `${erWeight} kg`;
+  } else if (chip) {
+    chip.style.display = 'none';
+  }
+
+  const el = document.getElementById('erDrugList');
+  if (!erDrugs.length) {
+    el.innerHTML = emptyState('⏳', 'Loading ER calculator…', 'Fetching live data from Google Sheets.');
+    return;
+  }
+  if (!list.length) {
+    el.innerHTML = emptyState('🔍', 'No matching drugs', `No results for "${esc(erSearch)}"`);
+    return;
+  }
+
+  const w = parseFloat(erWeight);
+
+  el.innerHTML = `<div class="compact-list">${list.map(drug => {
+    const brand = getField(drug, 'Brand Name', 'brand');
+    const name = getField(drug, 'Drug Name', 'name');
+    const notes = getField(drug, 'Notes', 'notes');
+    const factor = parseFactorFromNotes(notes);
+    const calc = (w && factor) ? (factor * w).toFixed(2) : null;
+    const drugIdx = erDrugs.indexOf(drug);
+    const cardKey = String(drugIdx);
+    const expanded = erExpandedKey === cardKey;
+    const skipKeys = ['drug name', 'brand name', 'name', 'brand'];
+
+    const entries = Object.entries(drug).filter(([k, v]) => v && !skipKeys.includes(normFieldKey(k)));
+    const catEntry = entries.find(([k]) => ER_CAT_KEYS.test(normFieldKey(k)));
+    const category = catEntry ? catEntry[1] : '';
+    const rowFields = entries.filter(([k]) => ER_ROW_KEYS.test(normFieldKey(k)) && !ER_CAT_KEYS.test(normFieldKey(k)));
+    const detailFields = entries.filter(([k]) => ER_COLLAPSE_KEYS.test(normFieldKey(k)) && !ER_CAT_KEYS.test(normFieldKey(k)));
+    const otherFields = entries.filter(([k]) => {
+      const nk = normFieldKey(k);
+      return !ER_ROW_KEYS.test(nk) && !ER_COLLAPSE_KEYS.test(nk) && !ER_CAT_KEYS.test(nk);
+    });
+    const hasDetails = detailFields.length > 0 || otherFields.length > 0;
+    const catInfo = category ? getCatStyle(category) : null;
+    const accentHex = catInfo ? getCatAccentHex(catInfo.cls) : 'transparent';
+
+    const summaryLine = rowFields.map(([, v]) => v).join(' · ');
+    const title = brand || name || '—';
+    const subtitle = (name && brand && brand.toLowerCase() !== name.toLowerCase()) ? name : '';
+
+    const calcDetailRow = calc ? `
+      <div>
+        <div class="compact-detail-label">Calculated Volume</div>
+        <div class="compact-detail-value" style="color:var(--accent);font-weight:700">${calc} mL <span style="color:var(--muted);font-weight:500">(${erWeight} kg × ${factor})</span></div>
+      </div>` : '';
+
+    const allDetailFields = [...detailFields, ...otherFields]
+      .map(([k, v]) => `<div><div class="compact-detail-label">${esc(k)}</div><div class="compact-detail-value">${esc(v)}</div></div>`)
+      .join('');
+
+    return `
+      <article class="compact-card${expanded ? ' expanded' : ''}" data-key="${cardKey}" style="--card-accent:${accentHex}"${(hasDetails || calc) ? ' data-expandable="1"' : ''}>
+        <div class="compact-row1">
+          <div class="compact-title">
+            <span class="compact-name">${esc(title)}</span>
+            ${catInfo ? `<span class="compact-badge ${catInfo.cls}">${esc(category)}</span>` : ''}
+          </div>
+          <div class="compact-right">
+            ${calc
+              ? `<span class="compact-dose">${calc} mL</span>`
+              : (factor ? `<span class="compact-hint">enter wt</span>` : `<span class="compact-hint">fixed</span>`)
+            }
+            ${shareButtonHtml(cardKey, 'er')}
+            ${(hasDetails || calc) ? `<span class="compact-chevron" aria-hidden="true">▼</span>` : ''}
+          </div>
+        </div>
+        <div class="compact-row2">
+          <span class="compact-sub">${esc(subtitle)}</span>
+          <span class="compact-summary">${esc(summaryLine)}</span>
+        </div>
+        ${(hasDetails || calc) ? `
+        <div class="compact-details">
+          ${calcDetailRow}
+          ${allDetailFields}
+        </div>` : ''}
+      </article>`;
+  }).join('')}</div>`;
+
+  el.querySelectorAll('.compact-card[data-expandable]').forEach(card => {
+    card.addEventListener('click', () => {
+      const key = card.dataset.key;
+      erExpandedKey = erExpandedKey === key ? null : key;
+      renderEr();
+    });
+  });
+
+  wireShareButtons(el, (idx) => erShareText(erDrugs[idx]));
+}
+
+function emptyState(icon, title, msg) {
+  return `<div class="empty-state"><div class="empty-icon">${icon}</div><h3>${title}</h3><p>${msg}</p></div>`;
+}
+
+/* ═══════════════════════════════════════════
+   OPD RENDERING
+   ═══════════════════════════════════════════ */
+function getFilteredOpd() {
+  if (!opdSearch) return opdDrugs;
+  const q = opdSearch.toLowerCase();
+  return opdDrugs.filter(d =>
+    d.name.toLowerCase().includes(q) ||
+    d.category.toLowerCase().includes(q) ||
+    d.indication.toLowerCase().includes(q)
+  );
+}
+
+function renderOpd() {
+  const list = getFilteredOpd();
+  const countText = list.length === opdDrugs.length
+    ? `${opdDrugs.length} OPD drugs ready`
+    : `${list.length} of ${opdDrugs.length} drugs`;
+
+  document.getElementById('opdResultsCount').textContent = countText;
+
+  const chip = document.getElementById('opdWeightChip');
+  const chipText = document.getElementById('opdWeightChipText');
+  if (opdWeight && !isNaN(opdWeight)) {
+    if (chip) chip.style.display = 'flex';
+    if (chipText) chipText.textContent = `${opdWeight} kg`;
+  } else if (chip) {
+    chip.style.display = 'none';
+  }
+
+  const el = document.getElementById('opdDrugList');
+  if (!opdDrugs.length) {
+    el.innerHTML = emptyState('⏳', 'Loading OPD calculator…', 'Fetching live data from Google Sheets.');
+    return;
+  }
+  if (!list.length) {
+    el.innerHTML = emptyState('🔍', 'No matching drugs', `No results for "${esc(opdSearch)}"`);
+    return;
+  }
+
+  const w = parseFloat(opdWeight);
+
+  el.innerHTML = `<div class="compact-list">${list.map((drug, i) => {
+    const cardKey = String(opdDrugs.indexOf(drug));
+    const expanded = opdExpandedKey === cardKey;
+    const calc = (drug.factor !== null && w) ? (drug.factor * w).toFixed(2) : null;
+    const catInfo = getCatStyle(drug.category);
+    const accentHex = getCatAccentHex(catInfo.cls);
+    const hasDetails = !!(drug.ageWeight || drug.indication || drug.notes);
+
+    const summaryParts = [];
+    if (drug.form) summaryParts.push(esc(drug.form));
+    if (drug.frequency) summaryParts.push(esc(drug.frequency));
+    if (drug.dose) summaryParts.push(highlightConcentration(drug.dose));
+    const summaryHtml = summaryParts.join(' · ');
+
+    return `
+      <article class="compact-card${expanded ? ' expanded' : ''}" data-key="${cardKey}" style="--card-accent:${accentHex}"${hasDetails ? ' data-expandable="1"' : ''}>
+        <div class="compact-row1">
+          <div class="compact-title">
+            <span class="compact-name">${esc(drug.name)}</span>
+            <span class="compact-badge ${catInfo.cls}">${esc(drug.category)}</span>
+          </div>
+          <div class="compact-right">
+            ${calc
+              ? `<span class="compact-dose">${calc} mL</span>`
+              : (drug.factor === null ? `<span class="compact-hint">fixed</span>` : `<span class="compact-hint">enter wt</span>`)
+            }
+            ${shareButtonHtml(cardKey, 'opd')}
+            ${hasDetails ? `<span class="compact-chevron" aria-hidden="true">▼</span>` : ''}
+          </div>
+        </div>
+        <div class="compact-row2">
+          <span class="compact-sub">${esc(drug.strength)}</span>
+          <span class="compact-summary">${summaryHtml}</span>
+        </div>
+        ${hasDetails ? `
+        <div class="compact-details">
+          ${drug.ageWeight ? `<div><div class="compact-detail-label">Age / Weight</div><div class="compact-detail-value">${esc(drug.ageWeight)}</div></div>` : ''}
+          ${drug.indication ? `<div><div class="compact-detail-label">Indication</div><div class="compact-detail-value">${esc(drug.indication)}</div></div>` : ''}
+          ${drug.notes ? `<div><div class="compact-detail-label">Notes</div><div class="compact-detail-value warn">${esc(drug.notes)}</div></div>` : ''}
+        </div>` : ''}
+      </article>`;
+  }).join('')}</div>`;
+
+  el.querySelectorAll('.compact-card[data-expandable]').forEach(card => {
+    card.addEventListener('click', () => {
+      const key = card.dataset.key;
+      opdExpandedKey = opdExpandedKey === key ? null : key;
+      renderOpd();
+    });
+  });
+
+  wireShareButtons(el, (idx) => opdShareText(opdDrugs[idx]));
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ── Highlight the "120/5" style concentration inside a dose string ── */
+const CONC_PATTERN = /(\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?)/;
+
+function highlightConcentration(doseText) {
+  if (!doseText) return '';
+  const m = String(doseText).match(CONC_PATTERN);
+  if (!m) return esc(doseText);
+  const idx = m.index;
+  const before = doseText.slice(0, idx);
+  const match = m[0];
+  const after = doseText.slice(idx + match.length);
+  return `${esc(before)}<span class="conc-chip">${esc(match.replace(/\s+/g, ''))}</span>${esc(after)}`;
+}
+
+/* ── Toast feedback ── */
+const SHARE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>';
+const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.innerHTML = `${CHECK_ICON}<span>${esc(msg)}</span>`;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+async function shareOrCopy(text, btnEl) {
+  if (navigator.share) {
+    try {
+      await navigator.share({ text });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return; // user cancelled the share sheet
+      // fall through to clipboard copy on other failures
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (err) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+  showToast('Dose copied to clipboard');
+  if (btnEl) {
+    btnEl.classList.add('copied');
+    setTimeout(() => btnEl.classList.remove('copied'), 1200);
+  }
+}
+
+function shareButtonHtml(cardKey, mode) {
+  return `<button type="button" class="card-share-btn" data-share-key="${cardKey}" data-share-mode="${mode}" title="Copy / share dose" aria-label="Copy or share this dose">${SHARE_ICON}</button>`;
+}
+
+function wireShareButtons(container, textResolver) {
+  container.querySelectorAll('.card-share-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const idx = parseInt(btn.dataset.shareKey, 10);
+      const text = textResolver(idx);
+      if (text) shareOrCopy(text, btn);
+    });
+  });
+}
+
+function opdShareText(drug) {
+  if (!drug) return '';
+  const w = parseFloat(opdWeight);
+  const calc = (drug.factor !== null && w) ? (drug.factor * w).toFixed(2) : null;
+  return [
+    drug.name,
+    [drug.category, drug.strength].filter(Boolean).join(' · '),
+    drug.dose ? `Dose: ${drug.dose}` : '',
+    calc ? `→ ${calc} mL for ${opdWeight} kg` : '',
+    drug.frequency || ''
+  ].filter(Boolean).join('\n');
+}
+
+function erShareText(drug) {
+  if (!drug) return '';
+  const brand = getField(drug, 'Brand Name', 'brand');
+  const name = getField(drug, 'Drug Name', 'name');
+  const notes = getField(drug, 'Notes', 'notes');
+  const factor = parseFactorFromNotes(notes);
+  const w = parseFloat(erWeight);
+  const calc = (w && factor) ? (factor * w).toFixed(2) : null;
+
+  const skipKeys = ['drug name', 'brand name', 'name', 'brand'];
+  const entries = Object.entries(drug).filter(([k, v]) => v && !skipKeys.includes(normFieldKey(k)));
+  const rowFields = entries.filter(([k]) => ER_ROW_KEYS.test(normFieldKey(k)) && !ER_CAT_KEYS.test(normFieldKey(k)));
+  const summaryLine = rowFields.map(([, v]) => v).join(' · ');
+  const title = brand || name || '—';
+  const subtitle = (name && brand && brand.toLowerCase() !== name.toLowerCase()) ? name : '';
+
+  return [
+    subtitle ? `${title} (${subtitle})` : title,
+    summaryLine,
+    calc ? `→ ${calc} mL for ${erWeight} kg` : ''
+  ].filter(Boolean).join('\n');
+}
+
+/* ═══════════════════════════════════════════
+   CALCULATOR PANEL
+   ═══════════════════════════════════════════ */
+function toggleCalculator(open) {
+  const panel = document.getElementById('calcPanel');
+  const backdrop = document.getElementById('calcBackdrop');
+  const isOpen = panel.classList.contains('visible');
+  const shouldOpen = open !== undefined ? open : !isOpen;
+  panel.classList.toggle('visible', shouldOpen);
+  backdrop.classList.toggle('visible', shouldOpen);
+  if (shouldOpen) setTimeout(() => document.getElementById('calcDose').focus(), 200);
+}
+
+function performCalc() {
+  const concRaw = document.getElementById('calcConc').value.trim();
+  const dose = parseFloat(document.getElementById('calcDose').value);
+  const weight = parseFloat(document.getElementById('calcWeight').value);
+  const errEl = document.getElementById('calcErrMsg');
+  const resBox = document.getElementById('calcResult');
+  const resetBtn = document.getElementById('calcResetBtn');
+
+  errEl.style.display = 'none';
+  resBox.style.display = 'none';
+  resetBtn.style.display = 'none';
+  document.getElementById('calcConc').classList.remove('error');
+
+  const match = concRaw.match(/^(\d+(?:\.\d+)?)\s*(?:mg)?\s*\/\s*(\d+(?:\.\d+)?)\s*(?:mL)?$/i);
+  if (!match) {
+    errEl.textContent = 'Use format: 500/5 or 1000mg/10mL';
+    errEl.style.display = 'block';
+    document.getElementById('calcConc').classList.add('error');
+    return;
+  }
+  if (isNaN(dose) || dose <= 0) { errEl.textContent = 'Enter a valid dose (mg/kg).'; errEl.style.display = 'block'; return; }
+  if (isNaN(weight) || weight <= 0) { errEl.textContent = 'Enter a valid weight (kg).'; errEl.style.display = 'block'; return; }
+
+  const concMg = parseFloat(match[1]);
+  const concMl = parseFloat(match[2]);
+  const requiredDose = dose * weight;
+  const volume = (requiredDose * concMl) / concMg;
+
+  document.getElementById('calcOutDose').textContent = requiredDose.toFixed(2) + ' mg';
+  document.getElementById('calcOutVol').textContent = volume.toFixed(2) + ' mL';
+  resBox.style.display = 'block';
+  resetBtn.style.display = 'block';
+}
+
+function resetCalc() {
+  ['calcConc', 'calcDose', 'calcWeight'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('calcResult').style.display = 'none';
+  document.getElementById('calcResetBtn').style.display = 'none';
+  document.getElementById('calcErrMsg').style.display = 'none';
+}
+
+function sanitizeWeight(val) {
+  let cleaned = '';
+  for (const ch of val) {
+    if (ch === '.' || (ch >= '0' && ch <= '9')) cleaned += ch;
+  }
+  if (cleaned.includes('.')) {
+    const parts = cleaned.split('.');
+    cleaned = parts[0] + '.' + parts.slice(1).join('');
+  }
+  return cleaned;
+}
+
+function updateRefCatTrigger() {
+  const title = document.getElementById('refCatTriggerTitle');
+  const sub = document.getElementById('refCatTriggerSub');
+  if (!title || !sub) return;
+
+  if (refCat === 'All') {
+    title.textContent = 'All categories';
+    sub.textContent = `${getFilteredRef().length} drugs shown`;
+  } else {
+    title.textContent = refCat;
+    sub.textContent = `${getFilteredRef().length} drugs in category`;
+  }
+}
+
+function setupMobileSheet(triggerId, sheetId, backdropId, doneId) {
+  const trigger = document.getElementById(triggerId);
+  const sheet = document.getElementById(sheetId);
+  const backdrop = document.getElementById(backdropId);
+  const done = document.getElementById(doneId);
+  if (!trigger || !sheet || !backdrop) return;
+
+  const open = () => {
+    sheet.classList.add('open');
+    backdrop.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  };
+
+  const close = () => {
+    sheet.classList.remove('open');
+    backdrop.classList.remove('open');
+    trigger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  };
+
+  trigger.addEventListener('click', open);
+  backdrop.addEventListener('click', close);
+  if (done) done.addEventListener('click', close);
+}
+
+function closeAllMobileSheets() {
+  document.querySelectorAll('.mobile-sheet.open').forEach(s => s.classList.remove('open'));
+  document.querySelectorAll('.mobile-sheet-backdrop.open').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.mobile-trigger-cats[aria-expanded="true"]').forEach(t => t.setAttribute('aria-expanded', 'false'));
+  document.body.style.overflow = '';
+}
+
+/* ═══════════════════════════════════════════
+   EVENT LISTENERS
+   ═══════════════════════════════════════════ */
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => setMode(btn.dataset.mode));
+});
+
+document.getElementById('refSearch').addEventListener('input', e => {
+  refSearch = e.target.value.toLowerCase();
+  refExpandedIdx = null;
+  renderReference();
+});
+
+document.getElementById('erSearch').addEventListener('input', e => {
+  erSearch = e.target.value;
+  renderEr();
+});
+
+const erWeightInput = document.getElementById('erWeight');
+erWeightInput.addEventListener('input', e => {
+  erWeight = sanitizeWeight(e.target.value);
+  e.target.value = erWeight;
+  renderEr();
+  pulseDoseValues('erDrugList');
+});
+erWeightInput.addEventListener('keydown', e => {
+  if (!/^[0-9.]$/.test(e.key) && !['Backspace','Delete','ArrowLeft','ArrowRight','Tab'].includes(e.key)) e.preventDefault();
+});
+
+document.getElementById('opdSearch').addEventListener('input', e => {
+  opdSearch = e.target.value;
+  renderOpd();
+});
+
+const opdWeightInput = document.getElementById('opdWeight');
+opdWeightInput.addEventListener('input', e => {
+  opdWeight = sanitizeWeight(e.target.value);
+  e.target.value = opdWeight;
+  renderOpd();
+  pulseDoseValues('opdDrugList');
+});
+opdWeightInput.addEventListener('keydown', e => {
+  if (!/^[0-9.]$/.test(e.key) && !['Backspace','Delete','ArrowLeft','ArrowRight','Tab'].includes(e.key)) e.preventDefault();
+});
+
+document.getElementById('fabBtn').addEventListener('click', () => toggleCalculator());
+document.getElementById('calcBackdrop').addEventListener('click', () => toggleCalculator(false));
+document.getElementById('calcCloseBtn').addEventListener('click', () => toggleCalculator(false));
+document.getElementById('calcRunBtn').addEventListener('click', performCalc);
+document.getElementById('calcResetBtn').addEventListener('click', resetCalc);
+document.querySelectorAll('.calc-conc-btn').forEach(btn => {
+  btn.addEventListener('click', () => { document.getElementById('calcConc').value = btn.dataset.conc; });
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') toggleCalculator(false);
+});
+
+window.addEventListener('online', () => {
+  document.body.classList.remove('offline');
+  loadReferenceDrugs(true);
+  loadErDrugs(true);
+  loadOpdDrugs(true);
+});
+window.addEventListener('offline', () => document.body.classList.add('offline'));
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    loadReferenceDrugs(true);
+    loadErDrugs(true);
+    loadOpdDrugs(true);
+  }
+});
+
+/* ═══════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════ */
+initReferenceFilters();
+setupMobileSheet('refCatTrigger', 'refCatSheet', 'refSheetBackdrop', 'refSheetDone');
+loadOpdDrugs();
+loadReferenceDrugs();
+loadErDrugs();
+setInterval(() => { loadReferenceDrugs(true); loadErDrugs(true); loadOpdDrugs(true); }, REFRESH_MS);
+
+function pulseDoseValues(containerId) {
+  document.querySelectorAll(`#${containerId} .compact-dose`).forEach(el => {
+    el.classList.remove('pulse');
+    void el.offsetWidth; // force reflow so the animation can retrigger
+    el.classList.add('pulse');
+  });
+}
+
+/* ═══════════════════════════════════════════
+   PWA — service worker registration
+   (enables offline caching + "Add to Home Screen")
+   ═══════════════════════════════════════════ */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(err => {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
+</script>
+</body>
+</html>
